@@ -8,6 +8,7 @@ All notable changes to this project. Format follows [Keep a Changelog](https://k
 
 - English names for the 3-D Secure initialization on the direct clients: `start()`, `start_payment()`, `start_preauthorization()`, `start_authentication()`, `start_endpoint`, `START_REAL_ENDPOINT` and `START_TEST_ENDPOINT`. Also `environments.START_PATH`, `environments.OPERATION_PATH`, `environments.RTP_OPERATION_PATH` and `languages.BASQUE`.
 - `languages.from_iso()` gives the `Ds_Merchant_ConsumerLanguage` value for an ISO 639-1 code or a locale tag (`'es'`, `'es-ES'`, `'pt_BR'`, `'ca-ES-valencia'`), and `languages.DEFAULT` for a language RedSys does not list. `codes.describe()` reads its language argument the same way.
+- `redsys.testing.signed_response()` builds the signed fields RedSys posts to the notification URL or answers to a direct call, for tests of the code that receives them, without `redsys.crypto`.
 - `docs/official-libraries.md` maps RedSys's endpoint paths to their constants and lists every deprecated name with its replacement.
 
 ### Deprecated
