@@ -51,9 +51,10 @@ jobs:
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: coverage.xml
-          # Empty on fork pull requests, where Codecov accepts a tokenless upload for public repositories.
+          # Empty on fork and Dependabot pull requests; Codecov rejects Dependabot's tokenless upload.
+          # Report only, never a merge gate: the coverage floor is fail_under in pyproject.toml.
           token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: true
+          fail_ci_if_error: false
 
   # The declared minimums are what users may resolve to; prove them on the oldest and newest Python.
   lowest-dependencies:
