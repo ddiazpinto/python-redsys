@@ -115,7 +115,7 @@ def test_response_predicates_use_the_named_codes():
         ('ca', languages.CATALAN, 'Saldo insuficient'),
         ('va', languages.VALENCIAN, 'Saldo insuficient'),
         ('gl', languages.GALICIAN, None),
-        ('eu', languages.EUSKERA, None),
+        ('eu', languages.BASQUE, None),
     ],
 )
 def test_regional_languages_by_iso_or_redsys_code(iso, redsys_code, text):

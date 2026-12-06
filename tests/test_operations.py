@@ -123,32 +123,32 @@ def test_pay_gold_expiry_change_is_a_known_type():
 
 @pytest.mark.parametrize(
     'method, transaction_type',
-    [('inicia_payment', 0), ('inicia_preauthorization', 1), ('inicia_authentication', 7)],
+    [('start_payment', 0), ('start_preauthorization', 1), ('start_authentication', 7)],
 )
-def test_inicia_variant_requests_the_card_data_by_default(method, transaction_type):
+def test_start_variant_requests_the_card_data_by_default(method, transaction_type):
     client = _client()
     request = getattr(client, method)(**OPERATION)
     params = _params(request)
     assert params['Ds_Merchant_TransactionType'] == transaction_type
     assert params['Ds_Merchant_EMV3DS'] == threeds.card_data()
-    assert request.endpoint == client.inicia_endpoint
+    assert request.endpoint == client.start_endpoint
 
 
 @pytest.mark.parametrize('name', ['emv3ds', 'Ds_Merchant_EMV3DS'])
-def test_inicia_variant_keeps_the_given_emv3ds(name):
+def test_start_variant_keeps_the_given_emv3ds(name):
     emv3ds = {'threeDSInfo': 'CardData', 'extra': 'kept'}
-    params = _params(_client().inicia_payment(**OPERATION, **{name: emv3ds}))
+    params = _params(_client().start_payment(**OPERATION, **{name: emv3ds}))
     assert params['Ds_Merchant_EMV3DS'] == emv3ds
     assert all(key.startswith('Ds_') for key in params)
 
 
-def test_inicia_variant_rejects_a_different_type():
+def test_start_variant_rejects_a_different_type():
     with pytest.raises(ValidationError):
-        _client().inicia_payment(**OPERATION, transaction_type=1)
+        _client().start_payment(**OPERATION, transaction_type=1)
 
 
-def test_inicia_keeps_its_behavior():
-    params = _params(_client().inicia(**OPERATION, transaction_type=1))
+def test_start_keeps_its_behavior():
+    params = _params(_client().start(**OPERATION, transaction_type=1))
     assert params['Ds_Merchant_TransactionType'] == 1
     assert 'Ds_Merchant_EMV3DS' not in params
 

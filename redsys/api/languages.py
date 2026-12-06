@@ -1,5 +1,9 @@
 """Values of ``Ds_Merchant_ConsumerLanguage``; ``DEFAULT`` leaves the language undetermined."""
 
+import typing as _typing
+
+from redsys._deprecation import module_aliases as _module_aliases
+
 DEFAULT = 0
 SPANISH = 1
 ENGLISH = 2
@@ -13,7 +17,7 @@ PORTUGUESE = 9
 VALENCIAN = 10
 POLISH = 11
 GALICIAN = 12
-EUSKERA = 13
+BASQUE = 13
 BULGARIAN = 100
 CHINESE = 156
 CROATIAN = 191
@@ -50,7 +54,7 @@ LANGUAGES = (
     VALENCIAN,
     POLISH,
     GALICIAN,
-    EUSKERA,
+    BASQUE,
     BULGARIAN,
     CHINESE,
     CROATIAN,
@@ -73,3 +77,9 @@ LANGUAGES = (
     SLOVENIAN,
     TURKISH,
 )
+
+# Type checkers see the deprecated names as plain aliases; at run time they warn.
+if _typing.TYPE_CHECKING:
+    EUSKERA = BASQUE
+else:
+    __getattr__ = _module_aliases(__name__, {'EUSKERA': 'BASQUE'})

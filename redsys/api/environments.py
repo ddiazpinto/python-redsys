@@ -1,5 +1,9 @@
 """RedSys environments and their hosts."""
 
+import typing as _typing
+
+from redsys._deprecation import module_aliases as _module_aliases
+
 DESA = 'DESA'
 """Development."""
 
@@ -22,16 +26,16 @@ HOSTS = {
 REDIRECT_PATH = '/sis/realizarPago'
 """Redirect connection."""
 
-INICIA_PATH = '/sis/rest/iniciaPeticionREST'
+START_PATH = '/sis/rest/iniciaPeticionREST'
 """Direct connection: 3-D Secure initialization."""
 
-TRATA_PATH = '/sis/rest/trataPeticionREST'
+OPERATION_PATH = '/sis/rest/trataPeticionREST'
 """Direct connection: operations."""
 
 RTP_CHECK_PATH = '/sis/rest/RTP/checkRtpUsuario'
 """Bizum Request-to-Pay: whether the customer can receive a payment request."""
 
-RTP_TRATA_PATH = '/sis/rest/RTP/trataPeticionREST'
+RTP_OPERATION_PATH = '/sis/rest/RTP/trataPeticionREST'
 """Bizum Request-to-Pay: payment (types 0 and 7) and refund without original (type 34)."""
 
 RTP_BACKUP_PATH = '/sis/rest/RTP/respaldarUsuarioRTP'
@@ -39,3 +43,13 @@ RTP_BACKUP_PATH = '/sis/rest/RTP/respaldarUsuarioRTP'
 
 RTP_BACKUP_VALIDATION_PATH = '/sis/rest/RTP/validarRespaldoUsuarioRTP'
 """Bizum Request-to-Pay backup: validates the one-time password."""
+
+# Type checkers see the deprecated names as plain aliases; at run time they warn.
+if _typing.TYPE_CHECKING:
+    INICIA_PATH = START_PATH
+    TRATA_PATH = OPERATION_PATH
+    RTP_TRATA_PATH = RTP_OPERATION_PATH
+else:
+    __getattr__ = _module_aliases(
+        __name__, {'INICIA_PATH': 'START_PATH', 'TRATA_PATH': 'OPERATION_PATH', 'RTP_TRATA_PATH': 'RTP_OPERATION_PATH'}
+    )

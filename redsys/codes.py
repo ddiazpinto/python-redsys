@@ -24,7 +24,7 @@ _TEXT_INDEX = {
     languages.CATALAN: 1,
     languages.VALENCIAN: 1,
     languages.GALICIAN: 2,
-    languages.EUSKERA: 3,
+    languages.BASQUE: 3,
     languages.ENGLISH: 4,
 }
 
@@ -63,7 +63,7 @@ def describe(code, language='es') -> str:
 
     ``code`` is an ``int`` or a ``str`` (``0``, ``'0000'``, ``'SIS0051'``, ``'BIZ00009'``). ``language``
     is an ISO code (``'es'``, ``'en'``, ``'ca'``, ``'gl'``, ``'eu'``; ``'va'`` reads the Catalan) or RedSys's numeric
-    one (``languages.SPANISH``, ``ENGLISH``, ``CATALAN``, ``VALENCIAN``, ``GALICIAN``, ``EUSKERA``).
+    one (``languages.SPANISH``, ``ENGLISH``, ``CATALAN``, ``VALENCIAN``, ``GALICIAN``, ``BASQUE``).
     Returns ``''`` for an unknown code or language.
     """
     texts = _texts(code)

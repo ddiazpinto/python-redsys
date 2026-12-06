@@ -1,6 +1,6 @@
-# Equivalences for PHP and Java integrators
+# Equivalences with RedSys's names
 
-Reference for projects moving to python-redsys from RedSys's PHP or Java integration libraries. Operation names and types come from RedSys's public "Parámetros de entrada y salida" table.
+RedSys's names next to their python-redsys equivalents, for projects moving from RedSys's PHP or Java integration libraries and for reading RedSys's guides. Wire parameters keep RedSys's names (`Ds_Merchant_*`, `Ds_*`) and their attributes are the snake_case of those; constants carry RedSys's values. Operation names and types come from RedSys's public "Parámetros de entrada y salida" table.
 
 ## Operations
 
@@ -31,10 +31,24 @@ PayGold: `pay_gold()` sends type 15, the value of the parameters table; the PayG
 
 | Step | python-redsys |
 |------|---------------|
-| Initialization | `inicia_payment()`, `inicia_preauthorization()`, `inicia_authentication()`; `emv3ds` defaults to `threeds.card_data()` |
+| Initialization (`iniciaPeticionREST`) | `start_payment()`, `start_preauthorization()`, `start_authentication()`; `emv3ds` defaults to `threeds.card_data()`; `start()` sends the given fields as they are |
 | 3DSMethod | `threeds.method_data(three_ds_server_trans_id=..., notification_url=...)`, the `threeDSMethodData` form field the browser posts to `response.three_ds_method_url` |
 | Authentication data | The operation method with `emv3ds=threeds.authentication_data(...)` |
 | After the challenge | `challenge_response(cres=..., protocol_version=..., transaction_type=...)`; `transaction_type` defaults to `transactions.AUTHORIZATION` |
+
+## Endpoints
+
+| RedSys path | python-redsys | Use |
+|-------------|---------------|-----|
+| `/sis/realizarPago` | `environments.REDIRECT_PATH`; `client.endpoint` on the redirect client | Redirect connection |
+| `/sis/rest/trataPeticionREST` | `environments.OPERATION_PATH`; `client.endpoint` on the direct clients | Direct operations |
+| `/sis/rest/iniciaPeticionREST` | `environments.START_PATH`; `client.start_endpoint` | 3-D Secure initialization |
+| `/sis/rest/RTP/checkRtpUsuario` | `environments.RTP_CHECK_PATH` | Bizum Request-to-Pay: whether the customer can receive a request |
+| `/sis/rest/RTP/trataPeticionREST` | `environments.RTP_OPERATION_PATH` | Bizum Request-to-Pay: payment and refund without original |
+| `/sis/rest/RTP/respaldarUsuarioRTP` | `environments.RTP_BACKUP_PATH` | Bizum Request-to-Pay backup: sends the one-time password |
+| `/sis/rest/RTP/validarRespaldoUsuarioRTP` | `environments.RTP_BACKUP_VALIDATION_PATH` | Bizum Request-to-Pay backup: validates the one-time password |
+
+The environments keep RedSys's names: `DESA`, `INTE`, `TEST`, `PROD`.
 
 ## Configuration
 
@@ -52,7 +66,7 @@ PayGold: `pay_gold()` sends type 15, the value of the parameters table; the PayG
 | Concept | python-redsys |
 |---------|---------------|
 | Payment method on the redirect page | `pay_methods=` with `redsys.pay_methods` (`BIZUM`, `CARD`, `BANK_TRANSFER`, `PAYPAL`, `XPAY`, `GOOGLE_PAY`) |
-| Bizum Request-to-Pay | `pay_methods=pay_methods.BIZUM`, `bizum_mobile_number` and `endpoint=client.url(environments.RTP_TRATA_PATH)` on the operation; `rtp_status`, `rtp_response` and `rtp_description` on the `Response`; codes in `redsys.bizum` |
+| Bizum Request-to-Pay | `pay_methods=pay_methods.BIZUM`, `bizum_mobile_number` and `endpoint=client.url(environments.RTP_OPERATION_PATH)` on the operation; `rtp_status`, `rtp_response` and `rtp_description` on the `Response`; codes in `redsys.bizum` |
 | PayGold link | `pay_gold()` with `customer_mail`, `customer_mobile`, `customer_sms_text` (holding `paygold.SMS_URL`), `p2f_expiry_date`; the link is `response.url_pago_2_fases` |
 | Google Pay and Apple Pay | `xpay_data` or `xpay_decoded_data`, with `xpay_type` (`xpay.GOOGLE`, `xpay.APPLE`) and `xpay_origen` (`xpay.WEB`, `xpay.IN_APP`) |
 | Order number | `redsys.generate_order(length=12)`: 4 digits, then letters and digits |
@@ -70,3 +84,20 @@ PayGold: `pay_gold()` sends type 15, the value of the parameters table; the PayG
 | Redirect connection | No I/O and no HTML: `request.to_dict()` gives the three form fields and `request.endpoint` the form `action` |
 | 3-D Secure forms | Built by the integrator from `response.acs_url` and `response.creq` |
 | HTTP details | `http_status`, `http_headers` and `raw_body` on `Response` and `ResponseError` after `send()` |
+
+## Deprecated names
+
+They keep working until 3.0, which removes them. Each warns with a `DeprecationWarning` that names the replacement, except `INICIA_REAL_ENDPOINT` and `INICIA_TEST_ENDPOINT`: a class attribute that warns would also warn on introspection. A subclass that overrides one of the `inicia*` names warns too, since the client calls the new names.
+
+| Deprecated | Replacement | Deprecated since |
+|------------|-------------|------------------|
+| `cancellation()` | `void()` (type 9, the one it sends); `payment_cancellation()` for type 45 | 2.2.0 |
+| `transactions.CANCELLATION` | `transactions.VOID` | 2.3.0 |
+| `inicia()` | `start()` | 2.3.0 |
+| `inicia_payment()`, `inicia_preauthorization()`, `inicia_authentication()` | `start_payment()`, `start_preauthorization()`, `start_authentication()` | 2.3.0 |
+| `inicia_endpoint` | `start_endpoint` | 2.3.0 |
+| `INICIA_REAL_ENDPOINT`, `INICIA_TEST_ENDPOINT` | `START_REAL_ENDPOINT`, `START_TEST_ENDPOINT` | 2.3.0 |
+| `environments.INICIA_PATH` | `environments.START_PATH` | 2.3.0 |
+| `environments.TRATA_PATH` | `environments.OPERATION_PATH` | 2.3.0 |
+| `environments.RTP_TRATA_PATH` | `environments.RTP_OPERATION_PATH` | 2.3.0 |
+| `languages.EUSKERA` | `languages.BASQUE` | 2.3.0 |

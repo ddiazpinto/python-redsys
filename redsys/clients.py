@@ -22,6 +22,7 @@ from warnings import warn
 from pydantic import ValidationError as PydanticValidationError
 
 from redsys import threeds
+from redsys._deprecation import deprecated
 from redsys.api import environments, transactions
 from redsys.crypto import (
     DEFAULT_SIGNATURE_VERSION,
@@ -211,7 +212,7 @@ class Client:
         )
 
     def url(self, path: str) -> str:
-        """The client's environment host followed by ``path``, e.g. ``environments.RTP_TRATA_PATH``."""
+        """The client's environment host followed by ``path``, e.g. ``environments.RTP_OPERATION_PATH``."""
         if not isinstance(path, str) or not path.startswith('/'):
             raise ValidationError('path must start with "/".')
         return f'{environments.HOSTS[self.environment]}{path}'
@@ -352,16 +353,27 @@ def _require_httpx():
 
 _EMV3DS_WIRE_NAME = 'Ds_Merchant_EMV3DS'
 
+_RENAMED_MEMBERS = {
+    'inicia_endpoint': 'start_endpoint',
+    'inicia': 'start',
+    'inicia_payment': 'start_payment',
+    'inicia_preauthorization': 'start_preauthorization',
+    'inicia_authentication': 'start_authentication',
+}
+
 
 class _DirectBase(Client):
     """Operations of the REST direct connection, independent of the HTTP transport."""
 
     # Endpoints per the REST guide 4.0.1 (RS.TE.CEL.MAN.0037).
-    _PATH = environments.TRATA_PATH
+    _PATH = environments.OPERATION_PATH
     REAL_ENDPOINT = environments.HOSTS[environments.PROD] + _PATH
     TEST_ENDPOINT = environments.HOSTS[environments.TEST] + _PATH
-    INICIA_REAL_ENDPOINT = environments.HOSTS[environments.PROD] + environments.INICIA_PATH
-    INICIA_TEST_ENDPOINT = environments.HOSTS[environments.TEST] + environments.INICIA_PATH
+    START_REAL_ENDPOINT = environments.HOSTS[environments.PROD] + environments.START_PATH
+    START_TEST_ENDPOINT = environments.HOSTS[environments.TEST] + environments.START_PATH
+    # Deprecated, without a warning: a class attribute that warns fires on introspection (help(), create_autospec).
+    INICIA_REAL_ENDPOINT = START_REAL_ENDPOINT
+    INICIA_TEST_ENDPOINT = START_TEST_ENDPOINT
 
     _DEFAULT_MODEL = DirectPaymentMessage
     _MODELS = {
@@ -376,9 +388,19 @@ class _DirectBase(Client):
         transactions.AUTHENTICATION_CONFIRMATION_CANCELLATION: CancellationMessage,
     }
 
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        for old, new in _RENAMED_MEMBERS.items():
+            if old in vars(cls):
+                warn(
+                    f'{cls.__name__}.{old} overrides a deprecated name the client no longer calls: override {new}.',
+                    DeprecationWarning,
+                    stacklevel=2,
+                )
+
     @property
-    def inicia_endpoint(self) -> str:
-        return self.url(environments.INICIA_PATH)
+    def start_endpoint(self) -> str:
+        return self.url(environments.START_PATH)
 
     def payment(self, **fields) -> Request:
         return self._operation(transactions.AUTHORIZATION, fields)
@@ -433,29 +455,51 @@ class _DirectBase(Client):
         )
         return self.void(**fields)
 
-    def inicia(self, **fields) -> Request:
+    def start(self, **fields) -> Request:
         """3-D Secure initialization (iniciaPeticionREST) from the given fields, ``emv3ds`` included."""
         fields = dict(fields)
         endpoint = _endpoint_option(fields)
         model = self._DEFAULT_MODEL(**self._inject(fields))
-        return self._prepare(model, endpoint=endpoint or self.inicia_endpoint)
+        return self._prepare(model, endpoint=endpoint or self.start_endpoint)
 
-    def inicia_payment(self, **fields) -> Request:
+    def start_payment(self, **fields) -> Request:
         """3-D Secure step 1 for a payment; ``emv3ds`` defaults to ``threeds.card_data()``."""
-        return self._inicia(transactions.AUTHORIZATION, fields)
+        return self._start(transactions.AUTHORIZATION, fields)
 
-    def inicia_preauthorization(self, **fields) -> Request:
+    def start_preauthorization(self, **fields) -> Request:
         """3-D Secure step 1 for a preauthorization; ``emv3ds`` defaults to ``threeds.card_data()``."""
-        return self._inicia(transactions.PREAUTHORIZATION, fields)
+        return self._start(transactions.PREAUTHORIZATION, fields)
 
-    def inicia_authentication(self, **fields) -> Request:
+    def start_authentication(self, **fields) -> Request:
         """3-D Secure step 1 for an authentication; ``emv3ds`` defaults to ``threeds.card_data()``."""
-        return self._inicia(transactions.AUTHENTICATION, fields)
+        return self._start(transactions.AUTHENTICATION, fields)
 
-    def _inicia(self, transaction_type: int, fields: dict) -> Request:
+    def _start(self, transaction_type: int, fields: dict) -> Request:
         if 'emv3ds' not in fields and _EMV3DS_WIRE_NAME not in fields:
             fields['emv3ds'] = threeds.card_data()
-        return self._operation(transaction_type, fields, endpoint=self.inicia_endpoint)
+        return self._operation(transaction_type, fields, endpoint=self.start_endpoint)
+
+    # == Deprecated aliases ==
+    @property
+    def inicia_endpoint(self) -> str:
+        deprecated('inicia_endpoint', 'start_endpoint')
+        return self.start_endpoint
+
+    def inicia(self, **fields) -> Request:
+        deprecated('inicia()', 'start()')
+        return self.start(**fields)
+
+    def inicia_payment(self, **fields) -> Request:
+        deprecated('inicia_payment()', 'start_payment()')
+        return self.start_payment(**fields)
+
+    def inicia_preauthorization(self, **fields) -> Request:
+        deprecated('inicia_preauthorization()', 'start_preauthorization()')
+        return self.start_preauthorization(**fields)
+
+    def inicia_authentication(self, **fields) -> Request:
+        deprecated('inicia_authentication()', 'start_authentication()')
+        return self.start_authentication(**fields)
 
     def challenge_response(
         self, *, cres: str, protocol_version: str, transaction_type: int = transactions.AUTHORIZATION, **fields

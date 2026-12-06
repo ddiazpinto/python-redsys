@@ -1,5 +1,9 @@
 """Values of ``Ds_Merchant_TransactionType``."""
 
+import typing as _typing
+
+from redsys._deprecation import module_aliases as _module_aliases
+
 AUTHORIZATION = 0
 """Authorization."""
 
@@ -20,9 +24,6 @@ AUTHENTICATION_CONFIRMATION = 8
 
 VOID = 9
 """Void of a preauthorization ("Anulación de preautorización")."""
-
-CANCELLATION = VOID
-"""Former name of ``VOID``."""
 
 REPLACEMENT_PREAUTHORIZATION = 11
 """Replacement preauthorization: extends an existing preauthorization."""
@@ -89,3 +90,9 @@ REDIRECT_TRANSACTION_TYPES = (
     REFUND_WITHOUT_ORIGINAL,
 )
 """The types the redirect connection accepts."""
+
+# Type checkers see the deprecated names as plain aliases; at run time they warn.
+if _typing.TYPE_CHECKING:
+    CANCELLATION = VOID
+else:
+    __getattr__ = _module_aliases(__name__, {'CANCELLATION': 'VOID'})

@@ -68,7 +68,7 @@ from redsys import emv3ds, threeds
 card = dict(pan="4548810000000003", expiry_date="4912", cvv2="123")
 operation = dict(order=generate_order(), amount=Decimal("10.56"))
 
-config = client.inicia_payment(**operation, **card).send()
+config = client.start_payment(**operation, **card).send()
 # Optional 3DSMethod: the browser posts threeds.method_data(...) to config.three_ds_method_url.
 
 authentication = threeds.authentication_data(
@@ -105,7 +105,7 @@ client.payment(
 ## Payment methods
 
 - **Bizum, redirect:** `pay_methods=pay_methods.BIZUM` on `payment()`.
-- **Bizum Request-to-Pay, direct:** the same, plus `bizum_mobile_number` and `endpoint=client.url(environments.RTP_TRATA_PATH)`; read `response.rtp_status` and `response.rtp_response` (`redsys.bizum`).
+- **Bizum Request-to-Pay, direct:** the same, plus `bizum_mobile_number` and `endpoint=client.url(environments.RTP_OPERATION_PATH)`; read `response.rtp_status` and `response.rtp_response` (`redsys.bizum`).
 - **PayGold link:** `pay_gold(customer_mobile=..., customer_sms_text=f"{paygold.SMS_AMOUNT} {paygold.SMS_URL}")`; the link is `response.url_pago_2_fases`.
 - **Google Pay and Apple Pay:** `xpay_data` (or `xpay_decoded_data`) with `xpay_type=xpay.GOOGLE` and `xpay_origen=xpay.WEB`.
 - **inSite:** `idoper=` with the token from RedSys's JavaScript, on a direct `payment()`.
@@ -155,5 +155,5 @@ A parameter the library does not model yet can be passed by its wire name (`Ds_M
 
 - [`docs/redirect-connection.md`](docs/redirect-connection.md) and [`docs/direct-connection.md`](docs/direct-connection.md): protocol reference for each connection.
 - [`docs/response-codes.md`](docs/response-codes.md): response, SIS and Bizum codes.
-- [`docs/official-libraries.md`](docs/official-libraries.md): equivalences for integrators of RedSys's PHP and Java libraries.
+- [`docs/official-libraries.md`](docs/official-libraries.md): RedSys's names (operations, endpoints, the libraries' concepts) and their python-redsys equivalents, including the names deprecated until 3.0.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): development setup, checks and live tests.

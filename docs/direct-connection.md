@@ -16,14 +16,14 @@ Without RedSys's hosted pages, the merchant runs the browser steps of 3-D Secure
 | 3DS initialization | Production | `https://sis.redsys.es/sis/rest/iniciaPeticionREST` |
 | 3DS initialization | Test | `https://sis-t.redsys.es:25443/sis/rest/iniciaPeticionREST` |
 
-The integration (`environments.INTE`) and development (`environments.DESA`) environments use the same paths; access to them depends on RedSys. The client sends operations to `client.endpoint` and the `inicia_*` methods to `client.inicia_endpoint`.
+The integration (`environments.INTE`) and development (`environments.DESA`) environments use the same paths; access to them depends on RedSys. The client sends operations to `client.endpoint` (`environments.OPERATION_PATH`) and the `start_*` methods to `client.start_endpoint` (`environments.START_PATH`).
 
 `endpoint=` on an operation sends that request to another HTTPS URL; it is not signed. `client.url(path)` joins the client's environment host and a path from `redsys.environments`. Bizum Request-to-Pay uses its own paths:
 
 | Constant | Path | Purpose |
 |----------|------|---------|
 | `RTP_CHECK_PATH` | `/sis/rest/RTP/checkRtpUsuario` | Whether the customer can receive a payment request |
-| `RTP_TRATA_PATH` | `/sis/rest/RTP/trataPeticionREST` | Payment (types 0 and 7), refund without original (34) |
+| `RTP_OPERATION_PATH` | `/sis/rest/RTP/trataPeticionREST` | Payment (types 0 and 7), refund without original (34) |
 | `RTP_BACKUP_PATH` | `/sis/rest/RTP/respaldarUsuarioRTP` | Backup: sends the one-time password |
 | `RTP_BACKUP_VALIDATION_PATH` | `/sis/rest/RTP/validarRespaldoUsuarioRTP` | Backup: validates the one-time password |
 
@@ -35,7 +35,7 @@ from redsys import environments, generate_order, pay_methods
 response = client.payment(
     order=generate_order(), amount=Decimal("10.56"),
     pay_methods=pay_methods.BIZUM, bizum_mobile_number="+34700000000",
-    endpoint=client.url(environments.RTP_TRATA_PATH),
+    endpoint=client.url(environments.RTP_OPERATION_PATH),
 ).send()
 response.rtp_status  # bizum.RTP_OK or bizum.RTP_KO
 ```
@@ -64,7 +64,7 @@ Card data sent by the merchant goes through EMV 3DS v2 (REST guide 4.0.1, sectio
 
 | Step | Request | python-redsys |
 |------|---------|---------------|
-| 1. Initialization (`iniciaPeticionREST`) | `threeDSInfo` `CardData` | `client.inicia_payment()`, `inicia_preauthorization()` or `inicia_authentication()`; `emv3ds` defaults to `threeds.card_data()` |
+| 1. Initialization (`iniciaPeticionREST`) | `threeDSInfo` `CardData` | `client.start_payment()`, `start_preauthorization()` or `start_authentication()`; `emv3ds` defaults to `threeds.card_data()` |
 | 2. 3DSMethod (optional, browser) | A hidden iframe posts the form field `threeDSMethodData` to `threeDSMethodURL` | `threeds.method_data(three_ds_server_trans_id=..., notification_url=...)`, posted to `response.three_ds_method_url` |
 | 3. Authentication (`trataPeticionREST`) | `threeDSInfo` `AuthenticationData`, browser data, `threeDSCompInd` | The operation method with `emv3ds=threeds.authentication_data(..., browser=threeds.browser_info(...), three_ds_comp_ind=emv3ds.METHOD_COMPLETED)` |
 | 4. Challenge (browser) | A form posts `creq` to `acsURL`; the ACS posts `cres` back to `notificationURL` | `response.requires_challenge()`, `response.acs_url`, `response.creq` |

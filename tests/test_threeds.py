@@ -67,7 +67,7 @@ def test_challenge_response_builder():
     assert emv == {'threeDSInfo': 'ChallengeResponse', 'protocolVersion': '2.1.0', 'cres': 'CRESDATA'}
 
 
-def test_inicia_response_card_configuration():
+def test_start_response_card_configuration():
     resp = _response(
         Ds_Order='000000001',
         Ds_MerchantCode='999008881',
@@ -90,7 +90,7 @@ def test_inicia_response_card_configuration():
     assert not resp.is_paid()  # no Ds_Response yet
 
 
-def test_inicia_response_no_3ds():
+def test_start_response_no_3ds():
     resp = _response(Ds_Order='1', Ds_EMV3DS={'protocolVersion': 'NO_3DS_V2'})
     assert resp.is_no_3ds()
     assert not resp.requires_challenge()
@@ -134,7 +134,7 @@ def test_response_code_9568_is_an_error_not_a_challenge():
     assert resp.response_code == 9568 and not resp.requires_challenge() and not resp.is_authorized()
 
 
-def test_inicia_posts_to_inicia_endpoint():
+def test_start_posts_to_start_endpoint():
     try:
         import httpx
     except ImportError:
@@ -143,7 +143,7 @@ def test_inicia_posts_to_inicia_endpoint():
     from redsys.clients import MERCHANT_PARAMETERS, SIGNATURE, SIGNATURE_VERSION
     from redsys.crypto import HMAC_SHA512_V1, get_signer
 
-    # A valid signed inicia-style response to round-trip through parse_response.
+    # A valid signed start-style response to round-trip through parse_response.
     params = b64encode(
         dumps(
             {
@@ -181,7 +181,7 @@ def test_inicia_posts_to_inicia_endpoint():
     try:
         response = (
             DirectClient(SECRET, merchant_code='999008881', terminal=2, sandbox=True)
-            .inicia(
+            .start(
                 order='000000001',
                 currency=978,
                 amount=Decimal('10.00'),
