@@ -10,5 +10,7 @@ Forward-looking only. Completed work lives in `CHANGELOG.md`.
 
 ## Ideas
 
+- A weekly schedule for the *Live* workflow, so a change on RedSys's side shows up between releases.
+- A browser harness for the redirect connection in the repo, to re-run the payment page and 3-D Secure challenge checks against the RedSys test environment.
 
 ## Design notes
