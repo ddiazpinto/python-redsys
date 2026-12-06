@@ -1,6 +1,7 @@
 """Values of ``Ds_Merchant_ConsumerLanguage``; ``DEFAULT`` leaves the language undetermined."""
 
 import typing as _typing
+from re import split as _split
 
 from redsys._deprecation import module_aliases as _module_aliases
 
@@ -77,6 +78,58 @@ LANGUAGES = (
     SLOVENIAN,
     TURKISH,
 )
+
+_ISO_639_1 = {
+    'es': SPANISH,
+    'en': ENGLISH,
+    'ca': CATALAN,
+    'fr': FRENCH,
+    'de': GERMAN,
+    'nl': DUTCH,
+    'it': ITALIAN,
+    'sv': SWEDISH,
+    'pt': PORTUGUESE,
+    'pl': POLISH,
+    'gl': GALICIAN,
+    'eu': BASQUE,
+    'bg': BULGARIAN,
+    'zh': CHINESE,
+    'hr': CROATIAN,
+    'cs': CZECH,
+    'da': DANISH,
+    'et': ESTONIAN,
+    'fi': FINNISH,
+    'el': GREEK,
+    'hu': HUNGARIAN,
+    'hi': HINDI,
+    'ja': JAPANESE,
+    'ko': KOREAN,
+    'lv': LATVIAN,
+    'lt': LITHUANIAN,
+    'mt': MALTESE,
+    'ro': ROMANIAN,
+    'ru': RUSSIAN,
+    'ar': ARABIC,
+    'sk': SLOVAK,
+    'sl': SLOVENIAN,
+    'tr': TURKISH,
+}
+
+
+def from_iso(code: str | None) -> int:
+    """The value for an ISO 639-1 code or a locale tag: ``'es'``, ``'es-ES'``, ``'pt_BR'``, ``'es_ES.UTF-8'``.
+
+    The first subtag names the language, in any case. Catalan with the ``valencia`` variant
+    (``'ca-ES-valencia'``, ``'ca_ES@valencia'``) gives ``VALENCIAN``. A language RedSys does not
+    list, or anything that is not text, gives ``DEFAULT``.
+    """
+    if not isinstance(code, str):
+        return DEFAULT
+    subtags = _split(r'[-_.@]', code.lower())
+    if subtags[0] == 'ca' and 'valencia' in subtags[1:]:
+        return VALENCIAN
+    return _ISO_639_1.get(subtags[0], DEFAULT)
+
 
 # Type checkers see the deprecated names as plain aliases; at run time they warn.
 if _typing.TYPE_CHECKING:

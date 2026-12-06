@@ -120,6 +120,7 @@ client.payment(
 | `signature_version=` | `HMAC_SHA512_V2` (default), `HMAC_SHA512_V1` or legacy `HMAC_SHA256_V1`, from `redsys.clients` |
 | `module=` | `Ds_Merchant_Module` of every request: `python-redsys/<version>` by default, another text, or `None` to leave it out |
 | `endpoint=` on an operation | Sends that request to another HTTPS URL; `client.url(path)` builds one |
+| `consumer_language=` on an operation | Payment page language: `languages.from_iso("es-ES")` turns an ISO 639-1 code or a locale tag into its `redsys.languages` value, `languages.DEFAULT` for a language RedSys does not list |
 
 Every documented value has a named constant in `redsys` (`transactions`, `currencies`, `languages`, `pay_methods`, `cof`, `sca`, `options`, `emv3ds`, `cards`, `responses`, ...). Use them instead of literals.
 
