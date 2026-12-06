@@ -44,7 +44,7 @@ def test_redirect_backup_by_operation_id():
 def test_rest_request_to_pay_and_backup_validation():
     client = DirectClient(SECRET, **ACCOUNT)
     pay = client.payment(
-        **OPERATION, bizum_mobile_number='+34700000000', endpoint=client.url(environments.RTP_TRATA_PATH)
+        **OPERATION, bizum_mobile_number='+34700000000', endpoint=client.url(environments.RTP_OPERATION_PATH)
     )
     assert _params(pay)['Ds_Merchant_Bizum_MobileNumber'] == '+34700000000'
     validate = client.payment(

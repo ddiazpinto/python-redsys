@@ -63,15 +63,15 @@ def _answer_simulated_challenge(response):
 
 
 @pytest.mark.parametrize('version', VERSIONS)
-def test_live_inicia_returns_the_card_3ds_configuration(version):
-    response = _client(version).inicia(emv3ds=threeds.card_data(), **_operation(), **CARD).send()
+def test_live_start_returns_the_card_3ds_configuration(version):
+    response = _client(version).start(emv3ds=threeds.card_data(), **_operation(), **CARD).send()
     assert response.protocol_version.startswith('2.')
     assert response.three_ds_server_trans_id
 
 
 @pytest.mark.parametrize('version', VERSIONS)
-def test_live_inicia_payment_requests_the_card_data(version):
-    response = _client(version).inicia_payment(**_operation(), **CARD).send()
+def test_live_start_payment_requests_the_card_data(version):
+    response = _client(version).start_payment(**_operation(), **CARD).send()
     assert response.protocol_version.startswith('2.')
     assert response.http_status == 200
 
@@ -84,7 +84,7 @@ def test_live_payment_without_authentication_requires_sca(version):
 
 def _challenged_payment(client, operation, transaction_type=transactions.AUTHORIZATION, **fields):
     """Initialization, authentication with the simulator's challenge, and the final authorization."""
-    card_config = client.inicia(
+    card_config = client.start(
         emv3ds=threeds.card_data(), transaction_type=transaction_type, **operation, **CARD
     ).send()
     authentication = threeds.authentication_data(
@@ -131,7 +131,7 @@ def _authentication(card_config, three_ds_comp_ind):
 @pytest.mark.parametrize('version', VERSIONS)
 def test_live_frictionless_payment(version):
     client, operation = _client(version), _operation()
-    card_config = client.inicia_payment(**operation, **FRICTIONLESS_CARD).send()
+    card_config = client.start_payment(**operation, **FRICTIONLESS_CARD).send()
     assert card_config.three_ds_method_url is None
 
     payment = client.payment(
@@ -143,7 +143,7 @@ def test_live_frictionless_payment(version):
 @pytest.mark.parametrize('version', VERSIONS)
 def test_live_frictionless_payment_after_the_3ds_method(version):
     client, operation = _client(version), _operation()
-    card_config = client.inicia_payment(**operation, **FRICTIONLESS_METHOD_CARD).send()
+    card_config = client.start_payment(**operation, **FRICTIONLESS_METHOD_CARD).send()
     notification_url = 'https://example.com/3ds-method'
     data = threeds.method_data(
         three_ds_server_trans_id=card_config.three_ds_server_trans_id, notification_url=notification_url

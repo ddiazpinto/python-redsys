@@ -52,7 +52,7 @@ def test_each_environment_resolves_its_endpoints(environment):
     assert RedirectClient(SECRET, environment=environment).endpoint == f'{host}/sis/realizarPago'
     direct = DirectClient(SECRET, environment=environment)
     assert direct.endpoint == f'{host}/sis/rest/trataPeticionREST'
-    assert direct.inicia_endpoint == f'{host}/sis/rest/iniciaPeticionREST'
+    assert direct.start_endpoint == f'{host}/sis/rest/iniciaPeticionREST'
 
 
 def test_environment_constants_name_the_hosts():
@@ -100,8 +100,8 @@ def test_class_constants_stay_readable():
     assert RedirectClient.TEST_ENDPOINT == 'https://sis-t.redsys.es:25443/sis/realizarPago'
     assert DirectClient.REAL_ENDPOINT == 'https://sis.redsys.es/sis/rest/trataPeticionREST'
     assert DirectClient.TEST_ENDPOINT == 'https://sis-t.redsys.es:25443/sis/rest/trataPeticionREST'
-    assert DirectClient.INICIA_REAL_ENDPOINT == 'https://sis.redsys.es/sis/rest/iniciaPeticionREST'
-    assert DirectClient.INICIA_TEST_ENDPOINT == 'https://sis-t.redsys.es:25443/sis/rest/iniciaPeticionREST'
+    assert DirectClient.START_REAL_ENDPOINT == 'https://sis.redsys.es/sis/rest/iniciaPeticionREST'
+    assert DirectClient.START_TEST_ENDPOINT == 'https://sis-t.redsys.es:25443/sis/rest/iniciaPeticionREST'
 
 
 # == Request endpoint ==
@@ -115,7 +115,7 @@ def test_redirect_request_carries_its_endpoint():
 def test_direct_request_carries_its_endpoint():
     client = DirectClient(SECRET, merchant_code=MERCHANT_CODE, terminal=1, sandbox=True)
     assert _payment(client).endpoint == client.endpoint
-    assert client.inicia(order=ORDER, currency=978, amount=Decimal('10.56')).endpoint == client.inicia_endpoint
+    assert client.start(order=ORDER, currency=978, amount=Decimal('10.56')).endpoint == client.start_endpoint
 
 
 def test_send_posts_to_the_request_endpoint():
@@ -127,7 +127,7 @@ def test_send_posts_to_the_request_endpoint():
     assert post.call_args.args == ('https://sis-d.redsys.es/sis/rest/trataPeticionREST',)
 
 
-RTP_TRATA = 'https://sis-t.redsys.es:25443/sis/rest/RTP/trataPeticionREST'
+RTP_OPERATION = 'https://sis-t.redsys.es:25443/sis/rest/RTP/trataPeticionREST'
 
 
 def _direct(client_class=DirectClient):
@@ -136,7 +136,7 @@ def _direct(client_class=DirectClient):
 
 def test_url_joins_the_environment_host_and_a_path():
     client = _direct()
-    assert client.url(environments.RTP_TRATA_PATH) == RTP_TRATA
+    assert client.url(environments.RTP_OPERATION_PATH) == RTP_OPERATION
     assert RedirectClient(SECRET, environment='DESA').url('/x') == 'https://sis-d.redsys.es/x'
 
 
@@ -148,7 +148,7 @@ def test_url_requires_an_absolute_path(path):
 
 def test_rtp_paths():
     assert environments.RTP_CHECK_PATH == '/sis/rest/RTP/checkRtpUsuario'
-    assert environments.RTP_TRATA_PATH == '/sis/rest/RTP/trataPeticionREST'
+    assert environments.RTP_OPERATION_PATH == '/sis/rest/RTP/trataPeticionREST'
     assert environments.RTP_BACKUP_PATH == '/sis/rest/RTP/respaldarUsuarioRTP'
     assert environments.RTP_BACKUP_VALIDATION_PATH == '/sis/rest/RTP/validarRespaldoUsuarioRTP'
 
@@ -160,27 +160,27 @@ def test_rtp_paths():
         (RedirectClient, 'authentication'),
         (DirectClient, 'payment'),
         (DirectClient, 'refund_without_original'),
-        (DirectClient, 'inicia'),
-        (DirectClient, 'inicia_payment'),
+        (DirectClient, 'start'),
+        (DirectClient, 'start_payment'),
         (AsyncDirectClient, 'refund'),
     ],
 )
 def test_endpoint_option_replaces_the_request_endpoint_and_is_not_signed(client_class, method):
     client = _direct(client_class)
-    request = getattr(client, method)(order=ORDER, amount=Decimal('10.56'), endpoint=RTP_TRATA)
+    request = getattr(client, method)(order=ORDER, amount=Decimal('10.56'), endpoint=RTP_OPERATION)
     plain = getattr(client, method)(order=ORDER, amount=Decimal('10.56'))
-    assert request.endpoint == RTP_TRATA
+    assert request.endpoint == RTP_OPERATION
     assert request.to_dict() == plain.to_dict()
-    assert client.endpoint != RTP_TRATA
+    assert client.endpoint != RTP_OPERATION
 
 
 def test_endpoint_option_on_request_and_challenge_response():
     client = _direct()
-    assert client.request(0, order=ORDER, amount=Decimal('1.00'), endpoint=RTP_TRATA).endpoint == RTP_TRATA
+    assert client.request(0, order=ORDER, amount=Decimal('1.00'), endpoint=RTP_OPERATION).endpoint == RTP_OPERATION
     request = client.challenge_response(
-        cres='abc', protocol_version='2.1.0', order=ORDER, amount=Decimal('1.00'), endpoint=RTP_TRATA
+        cres='abc', protocol_version='2.1.0', order=ORDER, amount=Decimal('1.00'), endpoint=RTP_OPERATION
     )
-    assert request.endpoint == RTP_TRATA
+    assert request.endpoint == RTP_OPERATION
 
 
 @pytest.mark.parametrize(
@@ -191,16 +191,16 @@ def test_endpoint_option_must_be_an_https_url(endpoint):
     with pytest.raises(ValidationError):
         _direct().payment(order=ORDER, amount=Decimal('1.00'), endpoint=endpoint)
     with pytest.raises(ValidationError):
-        _direct().inicia(order=ORDER, amount=Decimal('1.00'), endpoint=endpoint)
+        _direct().start(order=ORDER, amount=Decimal('1.00'), endpoint=endpoint)
 
 
 def test_send_posts_to_the_endpoint_option():
     pytest.importorskip('httpx')
     client = _direct()
-    request = client.payment(order=ORDER, amount=Decimal('1.00'), endpoint=client.url(environments.RTP_TRATA_PATH))
+    request = client.payment(order=ORDER, amount=Decimal('1.00'), endpoint=client.url(environments.RTP_OPERATION_PATH))
     with mock.patch('httpx.post') as post, mock.patch.object(client, 'parse_response'):
         request.send()
-    assert post.call_args.args == (RTP_TRATA,)
+    assert post.call_args.args == (RTP_OPERATION,)
 
 
 def test_async_send_posts_to_the_endpoint_option():
@@ -210,10 +210,10 @@ def test_async_send_posts_to_the_endpoint_option():
     http_client.__aenter__ = mock.AsyncMock(return_value=http_client)
     http_client.__aexit__ = mock.AsyncMock(return_value=None)
     http_client.post = mock.AsyncMock()
-    request = client.refund(order=ORDER, amount=Decimal('1.00'), endpoint=RTP_TRATA)
+    request = client.refund(order=ORDER, amount=Decimal('1.00'), endpoint=RTP_OPERATION)
     with mock.patch('httpx.AsyncClient', return_value=http_client), mock.patch.object(client, '_parse_http_response'):
         asyncio.run(request.send())
-    assert http_client.post.call_args.args == (RTP_TRATA,)
+    assert http_client.post.call_args.args == (RTP_OPERATION,)
 
 
 # == API key ==

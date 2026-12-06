@@ -135,9 +135,9 @@ def test_send_posts_signed_body_and_parses_response():
     assert set(captured['json']) == {SIGNATURE_VERSION, MERCHANT_PARAMETERS, SIGNATURE}
 
 
-def test_async_inicia_posts_and_parses():
+def test_async_start_posts_and_parses():
     if not HAS_HTTPX:
-        print('skip test_async_inicia (httpx not installed)')
+        print('skip test_async_start (httpx not installed)')
         return
     import asyncio
 
@@ -171,7 +171,7 @@ def test_async_inicia_posts_and_parses():
     original = httpx.AsyncClient
     httpx.AsyncClient = _FakeAsyncClient
     try:
-        prepared = _client(AsyncDirectClient).inicia(
+        prepared = _client(AsyncDirectClient).start(
             order=ORDER,
             currency=978,
             amount=Decimal('10.56'),
@@ -245,4 +245,5 @@ def test_cancellation_warns_and_still_sends_type_9():
 
 
 def test_void_constant_keeps_the_former_name():
-    assert transactions.VOID == transactions.CANCELLATION == 9
+    with pytest.warns(DeprecationWarning, match=r'transactions\.CANCELLATION .* use transactions\.VOID\.$'):
+        assert transactions.VOID == transactions.CANCELLATION == 9

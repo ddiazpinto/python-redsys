@@ -2,6 +2,18 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- English names for the 3-D Secure initialization on the direct clients: `start()`, `start_payment()`, `start_preauthorization()`, `start_authentication()`, `start_endpoint`, `START_REAL_ENDPOINT` and `START_TEST_ENDPOINT`. Also `environments.START_PATH`, `environments.OPERATION_PATH`, `environments.RTP_OPERATION_PATH` and `languages.BASQUE`.
+- `docs/official-libraries.md` maps RedSys's endpoint paths to their constants and lists every deprecated name with its replacement.
+
+### Deprecated
+
+- The Spanish names those replace: `inicia()`, `inicia_payment()`, `inicia_preauthorization()`, `inicia_authentication()`, `inicia_endpoint`, `INICIA_REAL_ENDPOINT`, `INICIA_TEST_ENDPOINT`, `environments.INICIA_PATH`, `environments.TRATA_PATH`, `environments.RTP_TRATA_PATH` and `languages.EUSKERA`. They keep working and go away in 3.0; all but the two `INICIA_*_ENDPOINT` constants warn with `DeprecationWarning`. A subclass that overrides an `inicia*` method or `inicia_endpoint` warns when it is defined: the client now calls the `start*` names, so the override must move to them.
+- `transactions.CANCELLATION` now warns too; it goes away in 3.0 with `cancellation()`. Use `transactions.VOID`.
+
 ## [2.2.1] - 2026-11-14
 
 ### Security
