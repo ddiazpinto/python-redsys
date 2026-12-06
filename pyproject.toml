@@ -63,6 +63,8 @@ quote-style = "single"
 
 [tool.coverage.report]
 fail_under = 95
+# Read by type checkers only.
+exclude_also = ['if _typing\.TYPE_CHECKING:']
 
 [tool.mypy]
 python_version = "3.10"
