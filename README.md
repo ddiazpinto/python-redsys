@@ -139,6 +139,18 @@ Fields are validated when the operation method is called, before anything is sig
 
 A parameter the library does not model yet can be passed by its wire name (`Ds_Merchant_...`): it is sent as given, with an `UnknownParameterWarning`.
 
+## Testing
+
+`redsys.testing.signed_response()` builds what RedSys posts to `merchant_url` or answers to a direct call, signed with the client's key, to test the code that receives it. `response` defaults to `"0000"`; other fields go by attribute or wire name, and `amount` in major units.
+
+```python
+from redsys import responses
+from redsys.testing import signed_response
+
+payload = signed_response(client, order="1234ABCD", amount=Decimal("10.56"), response=responses.DECLINED)
+assert not client.parse_response(payload).is_paid()
+```
+
 ## Response codes
 
 `response.response_code` is the integer `Ds_Response`; `response.is_paid()` (0 to 99), `is_refunded()` (900), `is_canceled()` (400) and `is_authorized()` (any of them) cover the common outcomes. `response.describe(language)` and `redsys.codes.describe(code, language)` give the meaning of any `Ds_Response`, `SISnnnn` or Bizum `BIZnnnnn` code. Table: [`docs/response-codes.md`](docs/response-codes.md).
