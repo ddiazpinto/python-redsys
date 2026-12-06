@@ -64,7 +64,7 @@ Optional:
 | `Ds_Merchant_ProductDescription` | `product_description` | AN, 125 | Shown to the cardholder. |
 | `Ds_Merchant_Titular` | `titular` | AN, 60 | Cardholder name. |
 | `Ds_Merchant_MerchantData` | `merchant_data` | AN, 1024 | Merchant data, echoed in the response. |
-| `Ds_Merchant_ConsumerLanguage` | `consumer_language` | N, 3 | Payment page language from `redsys.languages`; `languages.DEFAULT` (0) is undetermined. |
+| `Ds_Merchant_ConsumerLanguage` | `consumer_language` | N, 3 | Payment page language from `redsys.languages`; `languages.DEFAULT` (0) is undetermined. `languages.from_iso("es-ES")` gives the value for an ISO 639-1 code or a locale tag. |
 | `Ds_Merchant_PayMethods` | `pay_methods` | A | Method offered on the payment page, from `redsys.pay_methods`: `BIZUM`, `CARD`, `BANK_TRANSFER`, `PAYPAL`, `XPAY` (Google Pay and Apple Pay buttons) or `GOOGLE_PAY`. |
 | `Ds_Merchant_Bizum_MobileNumber` | `bizum_mobile_number` | AN, 19 | Customer phone number prefilled on the Bizum page; the customer can change it. |
 | `Ds_Merchant_Bizum_MrtAmountVariation` | `bizum_mrt_amount_variation` | N | Bizum: ceiling for later merchant-initiated amounts, in minor units, on the operation that creates the stored credential. Types 0, 7 and 34. |

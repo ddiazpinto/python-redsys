@@ -14,12 +14,6 @@ from redsys.api import languages, responses
 
 # Position of each language in the (Spanish, Catalan, Galician, Basque, English) texts; Valencian reads the Catalan.
 _TEXT_INDEX = {
-    'es': 0,
-    'ca': 1,
-    'va': 1,
-    'gl': 2,
-    'eu': 3,
-    'en': 4,
     languages.SPANISH: 0,
     languages.CATALAN: 1,
     languages.VALENCIAN: 1,
@@ -31,7 +25,10 @@ _TEXT_INDEX = {
 
 def _language_index(language) -> int | None:
     if isinstance(language, str):
-        language = int(language) if language.isdigit() else language.lower()
+        if language.isdigit():
+            language = int(language)
+        else:
+            language = languages.VALENCIAN if language.lower() == 'va' else languages.from_iso(language)
     return _TEXT_INDEX.get(language)
 
 
@@ -62,9 +59,10 @@ def describe(code, language='es') -> str:
     """The meaning of a ``Ds_Response`` code, an ``SISnnnn`` error code or a Bizum ``BIZnnnnn`` code.
 
     ``code`` is an ``int`` or a ``str`` (``0``, ``'0000'``, ``'SIS0051'``, ``'BIZ00009'``). ``language``
-    is an ISO code (``'es'``, ``'en'``, ``'ca'``, ``'gl'``, ``'eu'``; ``'va'`` reads the Catalan) or RedSys's numeric
-    one (``languages.SPANISH``, ``ENGLISH``, ``CATALAN``, ``VALENCIAN``, ``GALICIAN``, ``BASQUE``).
-    Returns ``''`` for an unknown code or language.
+    is an ISO code or a locale tag, read by ``languages.from_iso`` (``'es'``, ``'es-ES'``, ``'en'``, ``'ca'``,
+    ``'gl'``, ``'eu'``; ``'va'`` reads the Catalan), or RedSys's numeric one (``languages.SPANISH``,
+    ``ENGLISH``, ``CATALAN``, ``VALENCIAN``, ``GALICIAN``, ``BASQUE``). Returns ``''`` for an unknown
+    code or language.
     """
     texts = _texts(code)
     index = _language_index(language)
