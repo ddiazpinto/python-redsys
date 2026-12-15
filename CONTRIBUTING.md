@@ -41,7 +41,7 @@ After changing dependencies in `pyproject.toml`, run `uv lock` and commit `uv.lo
 make live   # REDSYS_LIVE=1 uv run --extra http pytest -q tests/test_live.py
 ```
 
-In GitHub Actions, run the *Live* workflow manually.
+In GitHub Actions, the *Live* workflow runs every Monday and on request.
 
 ## Changing the models
 

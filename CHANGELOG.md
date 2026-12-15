@@ -2,6 +2,12 @@
 
 All notable changes to this project. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) with [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- The live tests against the RedSys test environment run every week in CI (the *Live* workflow), besides on request, so a change on RedSys's side shows up between releases.
+
 ## [2.3.0] - 2026-12-06
 
 ### Added
